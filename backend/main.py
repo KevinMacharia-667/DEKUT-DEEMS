@@ -13,6 +13,7 @@ from app.routers import (
     auth,
     events,
     interactions,
+    locations,
     recommendations,
     rsvps,
     users,
@@ -50,6 +51,7 @@ app.include_router(rsvps.router)
 app.include_router(recommendations.router)
 app.include_router(interactions.router)
 app.include_router(venues.router)
+app.include_router(locations.router)
 
 
 # ── System Endpoints ──────────────────────────────────────────────────

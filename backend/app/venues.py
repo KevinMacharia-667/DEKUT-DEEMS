@@ -16,6 +16,8 @@ Capacities are ONLY filled in where a source states them. Never guess.
 
 from typing import TypedDict
 
+from app.campus import load_locations
+
 
 class Venue(TypedDict):
     name: str
@@ -32,32 +34,53 @@ NAIROBI = "Nairobi Campus"
 CONSERVANCY = "DeKUT Wildlife Conservancy"
 ONLINE = "Online"
 
+_KIND_CATEGORIES: dict[str, list[str]] = {
+    "hall": ["Social", "Cultural", "Career", "Academic"],
+    "auditorium": ["Academic", "Cultural", "Career", "Tech"],
+    "classroom": ["Academic", "Career", "Workshop"],
+    "computer_lab": ["Tech", "Workshop", "Academic"],
+    "lab": ["Tech", "Workshop", "Academic"],
+    "library": ["Academic", "Cultural", "Workshop"],
+    "dining": ["Social"],
+    "outdoor": ["Social", "Cultural"],
+}
+
+
+def _campus_json_venues() -> list[Venue]:
+    """Convert bookable entries from campus_locations.json into Venue records."""
+    entries: list[Venue] = []
+    for loc in load_locations():
+        if not loc["bookable"]:
+            continue
+        name = loc["name"]
+        raw_kind = loc["kind"]
+        if "sports" in name.lower():
+            kind = "sports"
+            categories = ["Sports", "Social"]
+        else:
+            kind = raw_kind
+            categories = _KIND_CATEGORIES.get(raw_kind, ["Academic", "Social"])
+            if "cultural library" in name.lower() and "Cultural" not in categories:
+                categories = [*categories, "Cultural"]
+
+        building = loc["building"]
+        area = f"{MAIN} — {building}" if building and building != "Outdoors" else MAIN
+        entries.append(
+            {
+                "name": name,
+                "area": area,
+                "kind": kind,
+                "categories": categories,
+                "capacity": None,
+                "source": "official" if loc["confirmed"] else "unverified",
+                "note": loc["notes"] or f"{building} ({raw_kind.replace('_', ' ')})",
+            }
+        )
+    return entries
+
+
 VENUES: list[Venue] = [
-    # ── Learning spaces ───────────────────────────────────────────────
-    {"name": "Resource Centre 1 Library", "area": MAIN, "kind": "library",
-     "categories": ["Academic", "Workshop"], "capacity": None, "source": "official",
-     "note": "Main library, 2nd floor of Resource Centre 1. Open Mon-Fri 8am-9pm, Sat 9am-4pm, closed Sundays and public holidays."},
-    {"name": "Resource Centre 3 Library", "area": MAIN, "kind": "library",
-     "categories": ["Academic", "Workshop"], "capacity": None, "source": "official",
-     "note": "Library space on the 3rd floor of Resource Centre 3. Same opening hours as the main library."},
-    {"name": "Resource Centre (RC) Lecture Theatres", "area": MAIN, "kind": "hall",
-     "categories": ["Academic", "Workshop", "Career"], "capacity": None, "source": "official",
-     "note": "dkut.ac.ke: the Resource Centre (phases 1-2) comprises lecture theatres, library, laboratories and offices. Individual theatre names/capacities are not published; confirm on site."},
-    {"name": "Resource Centre (RC) Computer Laboratories", "area": MAIN, "kind": "lab",
-     "categories": ["Academic", "Workshop", "Tech"], "capacity": None, "source": "secondary",
-     "note": "Computer labs inside the Resource Centre. Individual lab names not published; confirm on site."},
-    {"name": "Academic Block Lecture Rooms", "area": MAIN, "kind": "hall",
-     "categories": ["Academic", "Workshop"], "capacity": None, "source": "secondary",
-     "note": "The Academic Block houses lecture rooms, ICT labs, engineering labs, workshops and physics/chemistry labs (Wikipedia)."},
-    {"name": "Academic Block ICT Labs", "area": MAIN, "kind": "lab",
-     "categories": ["Tech", "Workshop", "Academic"], "capacity": None, "source": "secondary",
-     "note": "ICT labs in the Academic Block (Wikipedia)."},
-    {"name": "Academic Block Engineering Labs & Workshops", "area": MAIN, "kind": "lab",
-     "categories": ["Workshop", "Academic", "Tech"], "capacity": None, "source": "secondary",
-     "note": "Engineering labs and workshops in the Academic Block (Wikipedia)."},
-    {"name": "DeKUT Freedom Hall", "area": MAIN, "kind": "hall",
-     "categories": ["Social", "Cultural", "Academic"], "capacity": None, "source": "official",
-     "note": "Main campus hall. Hosted the Academic Open Day, the Chaplaincy Policy launch and student leaders' induction. Capacity not published."},
+    *_campus_json_venues(),
 
     # ── Innovation & enterprise ───────────────────────────────────────
     {"name": "DeHUB (Innovation & Incubation Hub)", "area": MAIN, "kind": "hub",

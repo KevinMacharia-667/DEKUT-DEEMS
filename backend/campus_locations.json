@@ -1,0 +1,102 @@
+{
+  "_readme": [
+    "EDIT THIS FILE to change campus locations. Nothing else needs touching.",
+    "The seed script, the update_event_locations.py script, the /locations API and the event form dropdown all read from here.",
+    "kind: hall | classroom | lab | computer_lab | library | auditorium | dining | outdoor | office",
+    "bookable: true = can be an event venue, false = office/administration only (listed for reference, never assigned to seeded events).",
+    "confirmed: false = I was not given this by you, it is a stand-in you should replace or delete (see the notes in my reply).",
+    "'rooms' expands automatically: prefix + number, from start to end."
+  ],
+
+  "buildings": [
+    {
+      "code": "SOB",
+      "name": "School of Business",
+      "venues": [
+        {
+          "name": "Freedom Hall",
+          "kind": "hall",
+          "notes": "Large events with large audiences, and graduations"
+        }
+      ],
+      "rooms": [
+        { "prefix": "SOB Room ", "start": 1, "end": 20, "kind": "classroom" }
+      ],
+      "offices": [
+        { "name": "Department of Business Administration", "verify": true },
+        { "name": "Department of Commerce", "verify": true },
+        { "name": "Department of Economics", "verify": true }
+      ]
+    },
+
+    {
+      "code": "SOE",
+      "name": "School of Engineering",
+      "venues": [
+        {
+          "name": "Lecturers' Mess",
+          "kind": "dining",
+          "bookable": false,
+          "notes": "Lecturers only"
+        }
+      ],
+      "rooms": [],
+      "offices": [
+        { "name": "Department of Civil Engineering", "verify": true },
+        { "name": "Department of Mechanical Engineering", "verify": true },
+        { "name": "Department of Electrical & Electronic Engineering", "verify": true },
+        { "name": "Department of Mechatronic Engineering", "verify": true }
+      ]
+    },
+
+    {
+      "code": "RC",
+      "name": "Resource Center",
+      "venues": [
+        { "name": "Nellion Dome", "kind": "hall" },
+        { "name": "GIS Lab", "kind": "lab", "verify_name": true },
+        { "name": "RC Computer Lab 1 (RCCL1)", "kind": "computer_lab" },
+        { "name": "RC Computer Lab 2 (CL2)", "kind": "computer_lab" },
+        { "name": "Postgraduate Lab", "kind": "lab" },
+        { "name": "IT Hub", "kind": "lab" },
+        { "name": "Sciences Library", "kind": "library" },
+        { "name": "Cultural Library", "kind": "library" },
+        { "name": "RC Auditorium", "kind": "auditorium" },
+        {
+          "name": "Mess",
+          "kind": "dining",
+          "notes": "Where meals are served"
+        }
+      ],
+      "rooms": [
+        { "prefix": "RC", "start": 1, "end": 20, "kind": "classroom" }
+      ],
+      "offices": [
+        { "name": "Dean's Office", "kind": "office" },
+        { "name": "Registrar's Office", "kind": "office" },
+        { "name": "Registrar of Courses", "kind": "office" },
+        { "name": "Student Finance Center", "kind": "office" },
+        { "name": "Billing Office", "kind": "office" },
+        { "name": "Directorate of Student Welfare", "kind": "office" },
+        { "name": "Department of Computer Science", "kind": "office", "verify": true },
+        { "name": "Department of Information Technology", "kind": "office", "verify": true },
+        { "name": "Department of BBIT", "kind": "office", "verify": true }
+      ]
+    }
+  ],
+
+  "outdoor": [
+    {
+      "name": "Sports Grounds",
+      "kind": "outdoor",
+      "confirmed": false,
+      "notes": "STAND-IN. You did not give me a sports or open-air venue. Replace with the real name(s) or delete."
+    },
+    {
+      "name": "Open Grounds",
+      "kind": "outdoor",
+      "confirmed": false,
+      "notes": "STAND-IN. For bonfires, picnics, hikes, outdoor cinema. Replace with the real name(s) or delete."
+    }
+  ]
+}

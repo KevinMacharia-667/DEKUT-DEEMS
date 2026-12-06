@@ -69,3 +69,31 @@ def test_venues_source_metadata(client):
         assert v["source"] in valid_sources, f"Invalid source {v['source']} for {v['name']}"
         assert v["name"].strip() != ""
         assert v["area"].strip() != ""
+
+
+def test_venues_include_campus_locations_json(client):
+    """Real campus locations from campus_locations.json appear in /venues and /locations."""
+    venues_resp = client.get("/venues")
+    assert venues_resp.status_code == 200
+    venue_names = {v["name"] for v in venues_resp.json()}
+    for expected in (
+        "Freedom Hall (SOB)",
+        "Nellion Dome (RC)",
+        "RC Computer Lab 1 (RCCL1)",
+        "Sciences Library (RC)",
+        "RC1",
+        "SOB Room 1",
+    ):
+        assert expected in venue_names
+    assert "Lecturers' Mess (SOE)" not in venue_names
+
+    loc_resp = client.get("/locations")
+    assert loc_resp.status_code == 200
+    bookable_names = {l["name"] for l in loc_resp.json()}
+    assert "Freedom Hall (SOB)" in bookable_names
+    assert "Lecturers' Mess (SOE)" not in bookable_names
+
+    all_loc_resp = client.get("/locations?bookable_only=false")
+    assert all_loc_resp.status_code == 200
+    all_names = {l["name"] for l in all_loc_resp.json()}
+    assert "Lecturers' Mess (SOE)" in all_names

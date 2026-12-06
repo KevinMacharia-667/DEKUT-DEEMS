@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
+import { updateMyInterests } from '../api';
 import './LoginPage.css'; /* Reuses auth page styles */
 import Logo from '../components/Logo';
 
@@ -77,6 +78,14 @@ export default function RegisterPage() {
     setError('');
     try {
       await register({ ...form, department });
+      if (selectedInterests.size > 0) {
+        try {
+          const interestsPayload = [...selectedInterests].map((tag) => ({ tag, weight: 1.0 }));
+          await updateMyInterests(interestsPayload);
+        } catch {
+          // Interests can be selected again during onboarding; do not block signup.
+        }
+      }
       toast.success('Account created! Welcome to Tukio.');
       navigate('/onboarding');
     } catch (err) {

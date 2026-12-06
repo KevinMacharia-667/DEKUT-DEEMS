@@ -24,7 +24,8 @@ from app.models.event import Event
 from app.models.rsvp import RSVP
 from app.models.user_interest import UserInterest
 from app.services.auth import hash_password
-from app.venues import venues_for, ONLINE_NAME, CONSERVANCY, NAIROBI
+from app.campus import pick_location
+from app.venues import ONLINE_NAME
 
 # ── Constants ─────────────────────────────────────────────────────────
 
@@ -42,16 +43,8 @@ TAG_POOL = {
     "Career":     ["internship", "resume", "interview", "entrepreneurship", "startup", "leadership", "mentorship", "freelancing"],
 }
 
-# Venues come from app/venues.py (DeKUT campus data from dkut.ac.ke).
-# Each event is placed at a venue that suits its category.
-
-
-def pick_venue(category: str) -> str:
-    """Pick a venue that suits the category. Main-campus venues are favoured:
-    the Conservancy (7 km out) and the Nairobi campus host far fewer events."""
-    options = venues_for(category)
-    weights = [0.2 if v["area"] in (CONSERVANCY, NAIROBI) else 1.0 for v in options]
-    return random.choices(options, weights=weights, k=1)[0]["name"]
+# Venues come from campus_locations.json via app.campus.pick_location().
+# Each event is placed at a venue that suits its title and category.
 
 
 # ── Event Templates ───────────────────────────────────────────────────
@@ -424,7 +417,7 @@ def main():
                 location=(
                     ONLINE_NAME
                     if category in ("Academic", "Workshop", "Tech", "Career") and random.random() < 0.08
-                    else pick_venue(category)
+                    else pick_location(title, category)
                 ),
                 start_time=start_time,
                 end_time=end_time,
